@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contate-nos - FlowPilot</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="form-page-container">
+        <div class="form-left-section">
+            <div class="form-container">
+                <!-- Botão Voltar para Home -->
+                <a href="index.html" class="back-button">
+                    ← Voltar para Home
+                </a>
+                
+                <h1>Contate-nos</h1>
+                <p class="subtitle">Conte pra gente o que você precisa.<br>Respondemos rápido e estamos sempre prontos para ajudar.</p>
+                
+                <form id="contact-form">
+                    <div class="input-group">
+                        <label for="name">Nome Completo</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-divider"></div>
+                    
+                    <div class="input-group">
+                        <label for="email">Seu email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-divider"></div>
+                    
+                    <div class="input-group">
+                        <label for="message">Mensagem</label>
+                        <textarea id="message" name="message" rows="5" required></textarea>
+                    </div>
+                    
+                    <div class="form-divider"></div>
+                    
+                    <button type="submit" class="submit-btn">Enviar Mensagem</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="form-right-section">
+            <div class="hero-content">
+                <h2>Fluxo, foco e produtividade em um só lugar.</h2>
+                <p>A FlowPilot torna sua gestão mais leve e inteligente.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
