@@ -18,10 +18,14 @@
         <a href="sobre.html" class="nav-link">Sobre</a>
         <a href="preco.html" class="nav-link">Preços</a>
         <a href="contato.html" class="nav-link">Contato</a>
-        <a href="login.html" class="nav-link">Login</a>
+        <a id="loginNavLink" href="login.html" class="nav-link">Login</a>
         <div class="header-actions">
             <a href="#" class="login-btn" id="loginBtn">Login</a>
             <a href="#" class="contact-btn" id="contactBtn">Contate-nos</a>
+            <div id="userArea" style="display:none; align-items:center; gap:8px; margin-left:12px;">
+                <span id="userEmail" style="font-weight:600; color:var(--primary);"></span>
+                <button id="logoutBtn" class="logout-btn" style="padding:6px 10px; border-radius:6px; border:none; cursor:pointer; background:#f05a5a; color:#fff;">Sair</button>
+            </div>
         </div>
     </nav>
     <button class="mobile-menu-btn">

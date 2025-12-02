@@ -141,20 +141,36 @@ const contactForm = document.querySelector('#contactModal .modal-form');
 if (loginForm) {
     loginForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        
-        // Simular loading
+
         const submitBtn = this.querySelector('.modal-submit-btn');
         const originalText = submitBtn.textContent;
         submitBtn.textContent = 'Entrando...';
         submitBtn.disabled = true;
-        
+
+        const emailInput = this.querySelector('input[type="email"]');
+        const passwordInput = this.querySelector('input[type="password"]');
+        const email = emailInput ? emailInput.value.trim().toLowerCase() : '';
+        const password = passwordInput ? passwordInput.value : '';
+
         setTimeout(() => {
-            alert('Login realizado com sucesso!');
-            loginModal.style.display = 'none';
-            document.body.style.overflow = 'auto';
+            if (!isRegistered(email)) {
+                alert('Você não tem cadastro. Você será redirecionado para a tela de cadastro.');
+                window.location.href = 'cadastro.html';
+                return;
+            }
+
+            if (loginUser(email, password)) {
+                alert('Login realizado com sucesso!');
+                localStorage.setItem('loggedInUser', email);
+                loginModal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            } else {
+                alert('Email ou senha incorretos.');
+            }
+
             submitBtn.textContent = originalText;
             submitBtn.disabled = false;
-        }, 1500);
+        }, 800);
     });
 }
 
@@ -240,13 +256,28 @@ toolCards.forEach((card, index) => {
     // Efeitos interativos
     card.addEventListener('click', function() {
         const toolName = this.querySelector('.tool-name').textContent;
-        
+
+        // Verificar autenticação antes de permitir acessar a ferramenta
+        const logged = localStorage.getItem('loggedInUser');
+        if (!logged) {
+            const users = getUsers();
+            if (Object.keys(users).length === 0) {
+                alert('Você não tem cadastro. Redirecionando para cadastro...');
+                window.location.href = 'cadastro.html';
+                return;
+            } else {
+                const go = confirm('Você precisa entrar para acessar essa ferramenta. Ir para a página de login?');
+                if (go) window.location.href = 'login.html';
+                return;
+            }
+        }
+
         // Feedback visual
         this.style.transform = 'scale(0.98)';
         setTimeout(() => {
             this.style.transform = 'scale(1)';
         }, 150);
-        
+
         console.log(`Ferramenta clicada: ${toolName}`);
     });
 });
@@ -254,36 +285,73 @@ toolCards.forEach((card, index) => {
 // Validação do formulário de cadastro
 const signupForm = document.getElementById('signup-form');
 if (signupForm) {
-    const passwordInput = document.getElementById('password');
+    const emailInput = document.getElementById('signup-email');
+    const passwordInput = document.getElementById('signup-password');
     const confirmPasswordInput = document.getElementById('confirm-password');
-    
+
     signupForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        
-        // Validação básica de senha
-        if (passwordInput.value !== confirmPasswordInput.value) {
+
+        const email = emailInput.value.trim().toLowerCase();
+        const password = passwordInput.value;
+        const confirm = confirmPasswordInput.value;
+
+        if (password !== confirm) {
             alert('As senhas não coincidem. Por favor, verifique e tente novamente.');
             passwordInput.focus();
             return;
         }
-        
-        // Validação de força da senha
-        if (passwordInput.value.length < 6) {
+
+        if (password.length < 6) {
             alert('A senha deve ter pelo menos 6 caracteres.');
             passwordInput.focus();
             return;
         }
-        
-        // Simulação de envio do formulário
-        alert('Conta criada com sucesso! Redirecionando...');
+
+        if (isRegistered(email)) {
+            alert('Já existe uma conta com esse email. Faça login.');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const ok = registerUser(email, password);
+        if (ok) {
+            alert('Conta criada com sucesso! Você será redirecionado para o login.');
+            window.location.href = 'login.html';
+        } else {
+            alert('Erro ao criar conta. Tente novamente.');
+        }
     });
-    
-    // Validação em tempo real da confirmação de senha
+
     confirmPasswordInput.addEventListener('input', function() {
         if (passwordInput.value !== confirmPasswordInput.value) {
             confirmPasswordInput.style.borderColor = '#e74c3c';
         } else {
             confirmPasswordInput.style.borderColor = '#2ecc71';
+        }
+    });
+}
+
+// Página: formulário de login (página separada)
+const pageLoginForm = document.getElementById('login-form');
+if (pageLoginForm) {
+    pageLoginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const email = (document.getElementById('login-email').value || '').trim().toLowerCase();
+        const password = document.getElementById('login-password').value || '';
+
+        if (!isRegistered(email)) {
+            alert('Você não tem cadastro. Redirecionando para cadastro...');
+            window.location.href = 'cadastro.html';
+            return;
+        }
+
+        if (loginUser(email, password)) {
+            localStorage.setItem('loggedInUser', email);
+            alert('Login realizado com sucesso! Redirecionando...');
+            window.location.href = 'index.html';
+        } else {
+            alert('Email ou senha incorretos.');
         }
     });
 }
@@ -377,3 +445,114 @@ function makeLogoClickable() {
 document.addEventListener('DOMContentLoaded', function() {
     makeLogoClickable();
 });
+
+// Atualizar UI do header conforme estado de autenticação
+function updateHeaderAuthUI() {
+    const loginBtn = document.getElementById('loginBtn');
+    const loginNavLink = document.getElementById('loginNavLink');
+    const userArea = document.getElementById('userArea');
+    const userEmailSpan = document.getElementById('userEmail');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    const logged = localStorage.getItem('loggedInUser');
+
+    if (logged) {
+        if (loginBtn) loginBtn.style.display = 'none';
+        if (loginNavLink) loginNavLink.style.display = 'none';
+        if (userArea) {
+            userArea.style.display = 'inline-flex';
+            if (userEmailSpan) userEmailSpan.textContent = logged;
+        }
+    } else {
+        if (loginBtn) loginBtn.style.display = 'inline-block';
+        if (loginNavLink) loginNavLink.style.display = 'inline-block';
+        if (userArea) userArea.style.display = 'none';
+    }
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            logoutUser();
+            alert('Você saiu da conta.');
+            updateHeaderAuthUI();
+            window.location.href = 'index.html';
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    updateHeaderAuthUI();
+});
+
+// Bloquear/permitir acesso ao link "Conheça" conforme autenticação
+document.addEventListener('DOMContentLoaded', function() {
+    const featureLinks = document.querySelectorAll('.feature-item');
+    featureLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            const logged = localStorage.getItem('loggedInUser');
+            if (!logged) {
+                e.preventDefault();
+                const users = getUsers();
+                if (Object.keys(users).length === 0) {
+                    alert('Você não tem cadastro. Redirecionando para cadastro...');
+                    window.location.href = 'cadastro.html';
+                    return;
+                }
+
+                const go = confirm('Você precisa estar logado para acessar esse link. Ir para a página de login?');
+                if (go) window.location.href = 'login.html';
+            }
+            // se estiver logado, o link será aberto normalmente
+        });
+    });
+});
+
+// -------------------------
+// Autenticação simples via localStorage
+// -------------------------
+
+function getUsers() {
+    try {
+        return JSON.parse(localStorage.getItem('fp_users') || '{}');
+    } catch (e) {
+        return {};
+    }
+}
+
+function saveUsers(users) {
+    localStorage.setItem('fp_users', JSON.stringify(users));
+}
+
+function isRegistered(email) {
+    if (!email) return false;
+    const users = getUsers();
+    return !!users[email];
+}
+
+function registerUser(email, password) {
+    if (!email || !password) return false;
+    const users = getUsers();
+    if (users[email]) return false;
+    users[email] = { password };
+    saveUsers(users);
+    return true;
+}
+
+function loginUser(email, password) {
+    const users = getUsers();
+    if (!users[email]) return false;
+    return users[email].password === password;
+}
+
+function requireAuth(redirectTo = 'login.html') {
+    const logged = localStorage.getItem('loggedInUser');
+    if (!logged) {
+        window.location.href = redirectTo;
+        return false;
+    }
+    return true;
+}
+
+function logoutUser() {
+    localStorage.removeItem('loggedInUser');
+}
